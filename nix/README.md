@@ -46,6 +46,7 @@ programs.caelestia = {
     appearance.font.body.medium.size = 12;
     bar.padding = 3;
     bar.workspaces.windowIconsRightPadding = 6;
+    bar.workspaces.windowIconsSpacing = 8;
   };
   tokens.sizes.bar.innerWidth = 28;
   systemd.environment = [ "QT_SCALE_FACTOR=1" ];
@@ -66,6 +67,13 @@ icons inside each horizontal workspace, including its active highlight. It
 defaults to `0`; negative values are treated as `0`. Empty workspaces and vertical
 bars retain their original geometry. The available-width calculation includes
 this padding when choosing how many application icons fit.
+
+`bar.workspaces.windowIconsSpacing` adds spacing between application icon cells
+inside each horizontal workspace. It defaults to `0`, with negative values
+treated as `0`. Spacing is added only between icons, so an empty workspace or
+one containing a single icon does not grow. It is included in the highlight width
+and icon-count budget. For a compact bar with `innerWidth = 28`, start with `8`
+to separate glyphs that are wider than their cells. Vertical bars are unchanged.
 
 The Qt wrapper isolates inherited QML/plugin paths and uses Basic controls. It
 does not force a scale factor, so `systemd.environment` can set it per host.

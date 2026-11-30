@@ -53,7 +53,8 @@ Item {
 
     readonly property real itemSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
     readonly property real windowIconSize: itemSize * 2 / 3
-    readonly property real horizontalWindowsWidth: shownWindowCount * windowIconSize
+    readonly property real horizontalWindowsSpacing: Math.max(0, Config.bar.workspaces.windowIconsSpacing)
+    readonly property real horizontalWindowsWidth: shownWindowCount * windowIconSize + Math.max(0, shownWindowCount - 1) * horizontalWindowsSpacing
     readonly property real horizontalWindowsRightPadding: isHorizontal && hasWindows ? Math.max(0, Config.bar.workspaces.windowIconsRightPadding) : 0
     readonly property bool adding: isHorizontal ? AnimatedRepeater.adding : LazyListView.adding
     readonly property bool removing: isHorizontal ? AnimatedRepeater.removing : LazyListView.removing
@@ -295,7 +296,7 @@ Item {
         id: horizontalWindows
 
         Row {
-            spacing: 0
+            spacing: root.horizontalWindowsSpacing
 
             move: Transition {
                 Anim {

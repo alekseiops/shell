@@ -51,15 +51,18 @@ Item {
 
         const windowsPadding = Tokens.spacing.extraSmall / 2 + Math.max(0, Config.bar.workspaces.windowIconsRightPadding);
         const available = maxWidth - labels - demands.length * windowsPadding;
-        const slots = Math.max(0, Math.floor(available / (itemSize * 2 / 3)));
+        const iconSize = itemSize * 2 / 3;
+        const iconSpacing = Math.max(0, Config.bar.workspaces.windowIconsSpacing);
         // Preserve a uniform cap: spare width does not favour earlier workspaces.
         let low = 0;
         while (low < high) {
             const cap = Math.floor((low + high + 1) / 2);
             let needed = 0;
-            for (const demand of demands)
-                needed += Math.min(demand, cap);
-            if (needed <= slots)
+            for (const demand of demands) {
+                const count = Math.min(demand, cap);
+                needed += count * iconSize + Math.max(0, count - 1) * iconSpacing;
+            }
+            if (needed <= available)
                 low = cap;
             else
                 high = cap - 1;
