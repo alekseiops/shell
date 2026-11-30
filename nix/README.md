@@ -19,6 +19,14 @@ inputs.caelestia-shell.url = "github:alekseiops/shell/my-changes";
 Keep the shell's pinned nixpkgs/Quickshell inputs unless updating them deliberately.
 They provide the matching Qt version independently of the host's nixpkgs.
 
+## Application launcher
+
+The launcher starts applications with `uwsm app -t service` so they inherit the
+user session's environment, including Qt themes and plugin paths. Run the desktop
+session under UWSM. The Nix package includes UWSM in its runtime dependencies.
+GUI applications use their desktop entry ID; terminal applications retain the
+configured terminal, command arguments and working directory.
+
 ## Home Manager
 
 ```nix

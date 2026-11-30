@@ -11,13 +11,17 @@ Searcher {
     function launch(entry: DesktopEntry): void {
         appDb.incrementFrequency(entry.id);
 
-        if (entry.runInTerminal)
-            Quickshell.execDetached({
-                command: [...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command],
-                workingDirectory: entry.workingDirectory
-            });
-        else
-            entry.execute();
+        // A service inherits the session manager's environment, not the shell's
+        // isolated Qt paths. Scope units would retain the caller's environment.
+        const command = ["uwsm", "app", "-t", "service"];
+        if (entry.runInTerminal) {
+            if (entry.workingDirectory)
+                command.push("-p", `WorkingDirectory=${entry.workingDirectory}`);
+            command.push("--", ...GlobalConfig.general.apps.terminal, `${Quickshell.shellDir}/assets/wrap_term_launch.sh`, ...entry.command);
+        } else {
+            command.push("--", `${entry.id}.desktop`);
+        }
+        Quickshell.execDetached(command);
     }
 
     function search(search: string): var {

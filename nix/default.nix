@@ -14,6 +14,7 @@
   libqalculate,
   bash,
   hyprland,
+  uwsm,
   material-symbols,
   rubik,
   nerd-fonts,
@@ -50,6 +51,7 @@
       libqalculate
       bash
       hyprland
+      uwsm
     ]
     ++ extraRuntimeDeps
     ++ lib.optional withCli caelestia-cli;
