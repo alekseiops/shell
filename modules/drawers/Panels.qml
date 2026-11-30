@@ -41,10 +41,11 @@ Item {
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
 
-    readonly property bool trayMenuVisible: popouts.currentName.startsWith("traymenu") && (popouts.hasCurrent || popoutsWrapper.offsetScale < 1)
+    readonly property bool dashboardBlockingMenu: popouts.currentName.startsWith("traymenu") || ["network", "wirelesspassword", "bluetooth"].includes(popouts.currentName)
+    readonly property bool dashboardBlockingMenuVisible: dashboardBlockingMenu && (popouts.hasCurrent || popouts.isDetached || popoutsWrapper.offsetScale < 1)
 
-    onTrayMenuVisibleChanged: {
-        if (trayMenuVisible && popouts.hasCurrent)
+    onDashboardBlockingMenuVisibleChanged: {
+        if (dashboardBlockingMenuVisible && (popouts.hasCurrent || popouts.isDetached))
             screenState.dashboard = false;
     }
 
@@ -259,7 +260,7 @@ Item {
         id: dashboard
 
         screenState: root.screenState
-        inhibited: root.trayMenuVisible
+        inhibited: root.dashboardBlockingMenuVisible
 
         onShouldBeActiveChanged: {
             if (shouldBeActive) {
@@ -279,8 +280,8 @@ Item {
         borderThickness: root.borderThickness
         position: root.barPos
         // In the reverse direction, finish hiding Dashboard before sliding in
-        // a newly hovered tray menu.
-        inhibited: content.currentName.startsWith("traymenu") && dashboard.visible
+        // a newly opened tray, Wi-Fi or Bluetooth menu.
+        inhibited: root.dashboardBlockingMenu && dashboard.visible
     }
 
     Utilities.Wrapper {

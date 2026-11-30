@@ -79,9 +79,9 @@ CustomMouseArea {
         return x >= bounds.x && x < bounds.x + bounds.width && y >= bounds.y && y < bounds.y + bounds.height;
     }
     function inDashboardArea(x: real, y: real): bool {
-        // A tray menu owns hover until its closing animation has finished,
+        // An interactive menu owns hover until its closing animation has finished,
         // including the narrow trigger at the very edge of a horizontal bar.
-        if (!Config.dashboard.enabled || panels.trayMenuVisible)
+        if (!Config.dashboard.enabled || panels.dashboardBlockingMenuVisible)
             return false;
         if (bar.position === "top" && panels.dashboardHitRect.width > 0) {
             if (!inDashboardTrigger(x, y))
@@ -359,9 +359,9 @@ CustomMouseArea {
 
         function onDashboardChanged() {
             if (root.screenState.dashboard) {
-                // Hover cannot enter here while a tray menu owns the pointer.
+                // Hover cannot enter here while an interactive menu owns the pointer.
                 // An explicit request closes it; Dashboard waits for the slide.
-                if (root.panels.trayMenuVisible) {
+                if (root.panels.dashboardBlockingMenuVisible) {
                     root.popouts.close();
                     root.bar.closeTray();
                 }
