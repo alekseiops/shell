@@ -45,6 +45,7 @@ programs.caelestia = {
     appearance.font.body.family = "Hack";
     appearance.font.body.medium.size = 12;
     bar.padding = 3;
+    bar.workspaces.windowIconsRightPadding = 6;
   };
   tokens.sizes.bar.innerWidth = 28;
   systemd.environment = [ "QT_SCALE_FACTOR=1" ];
@@ -59,6 +60,12 @@ triggers. Do not also declare these files manually through `xdg.configFile`.
 and border thickness. Non-negative values override padding on either bar axis.
 For a horizontal bar, total height is `tokens.sizes.bar.innerWidth + 2 * bar.padding`
 when explicit padding is configured.
+
+`bar.workspaces.windowIconsRightPadding` adds trailing space after application
+icons inside each horizontal workspace, including its active highlight. It
+defaults to `0`; negative values are treated as `0`. Empty workspaces and vertical
+bars retain their original geometry. The available-width calculation includes
+this padding when choosing how many application icons fit.
 
 The Qt wrapper isolates inherited QML/plugin paths and uses Basic controls. It
 does not force a scale factor, so `systemd.environment` can set it per host.

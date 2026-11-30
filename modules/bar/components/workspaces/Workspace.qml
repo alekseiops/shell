@@ -54,6 +54,7 @@ Item {
     readonly property real itemSize: Tokens.sizes.bar.innerWidth - Tokens.padding.small
     readonly property real windowIconSize: itemSize * 2 / 3
     readonly property real horizontalWindowsWidth: shownWindowCount * windowIconSize
+    readonly property real horizontalWindowsRightPadding: isHorizontal && hasWindows ? Math.max(0, Config.bar.workspaces.windowIconsRightPadding) : 0
     readonly property bool adding: isHorizontal ? AnimatedRepeater.adding : LazyListView.adding
     readonly property bool removing: isHorizontal ? AnimatedRepeater.removing : LazyListView.removing
     // Row publishes its destination before animating x; initial/add positions are immediate.
@@ -82,7 +83,7 @@ Item {
     width: isHorizontal ? (removing ? 0 : implicitWidth) : undefined
     height: isHorizontal ? itemSize : undefined
 
-    implicitWidth: isHorizontal && hasWindows ? itemSize + Tokens.spacing.extraSmall / 2 + horizontalWindowsWidth : itemSize
+    implicitWidth: isHorizontal && hasWindows ? itemSize + Tokens.spacing.extraSmall / 2 + horizontalWindowsWidth + horizontalWindowsRightPadding : itemSize
     implicitHeight: isHorizontal ? itemSize : layout.implicitHeight
 
     opacity: removing || adding ? 0 : 1
@@ -264,6 +265,7 @@ Item {
             Layout.fillWidth: !root.isHorizontal
             Layout.alignment: Qt.AlignVCenter
             Layout.leftMargin: root.isHorizontal && root.hasWindows ? Tokens.spacing.extraSmall / 2 : 0
+            Layout.rightMargin: root.horizontalWindowsRightPadding
             Layout.topMargin: root.isHorizontal ? 0 : -Tokens.spacing.extraSmall / 2
             Layout.preferredWidth: root.isHorizontal ? root.horizontalWindowsWidth : root.itemSize
             Layout.preferredHeight: root.isHorizontal ? root.itemSize : root.hasWindows && item ? (item as LazyListView).layoutHeight : 0

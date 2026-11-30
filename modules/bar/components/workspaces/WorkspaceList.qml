@@ -49,7 +49,8 @@ Item {
             }
         }
 
-        const available = maxWidth - labels - demands.length * Tokens.spacing.extraSmall / 2;
+        const windowsPadding = Tokens.spacing.extraSmall / 2 + Math.max(0, Config.bar.workspaces.windowIconsRightPadding);
+        const available = maxWidth - labels - demands.length * windowsPadding;
         const slots = Math.max(0, Math.floor(available / (itemSize * 2 / 3)));
         // Preserve a uniform cap: spare width does not favour earlier workspaces.
         let low = 0;
