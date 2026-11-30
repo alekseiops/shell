@@ -9,10 +9,11 @@ import qs.components
 import qs.components.controls
 import qs.components.widgets
 import qs.services
-import qs.utils
 
 Item {
     id: root
+
+    required property bool visualiserActive
 
     property real playerProgress: {
         const active = Players.active;
@@ -37,10 +38,6 @@ Item {
         triggeredOnStart: true
         repeat: true
         onTriggered: Players.active?.positionChanged()
-    }
-
-    ServiceRef {
-        service: Audio.beatTracker
     }
 
     CircularProgress {
@@ -161,8 +158,8 @@ Item {
         }
     }
 
-    AnimatedImage {
-        id: bongocat
+    Loader {
+        id: visualiser
 
         anchors.top: controls.bottom
         anchors.bottom: parent.bottom
@@ -172,10 +169,63 @@ Item {
         anchors.bottomMargin: Tokens.padding.large
         anchors.margins: Tokens.padding.extraLargeIncreased
 
-        playing: Players.active?.isPlaying ?? false
-        speed: Audio.beatTracker.bpm / Config.general.mediaGifSpeedAdjustment
-        source: Paths.absolutePath(Config.paths.mediaGif)
-        asynchronous: true
-        fillMode: AnimatedImage.PreserveAspectFit
+        // Release the audio service when the Dashboard tab closes, including
+        // while its contents are retained for the closing/scroll animation.
+        active: root.visible && root.visualiserActive
+
+        sourceComponent: Item {
+            id: spectrum
+
+            readonly property int barCount: 24
+
+            ServiceRef {
+                service: Audio.cava
+            }
+
+            Row {
+                anchors.fill: parent
+                spacing: Tokens.spacing.extraSmall / 2
+
+                Repeater {
+                    model: spectrum.barCount
+
+                    Rectangle {
+                        required property int index
+
+                        readonly property real magnitude: {
+                            const values = Audio.cava.values;
+                            const start = Math.floor(index * values.length / spectrum.barCount);
+                            const end = Math.floor((index + 1) * values.length / spectrum.barCount);
+                            let peak = 0;
+                            for (let i = start; i < end; ++i)
+                                peak = Math.max(peak, values[i]);
+                            return Math.min(1, peak);
+                        }
+
+                        anchors.bottom: parent.bottom
+                        width: Math.max(0, (spectrum.width - (spectrum.barCount - 1) * parent.spacing) / spectrum.barCount)
+                        height: Math.min(spectrum.height, Math.max(2, magnitude * spectrum.height))
+                        radius: width / 2
+
+                        gradient: Gradient {
+                            GradientStop {
+                                position: 0
+                                color: Colours.palette.m3primary
+                            }
+                            GradientStop {
+                                position: 1
+                                color: Colours.palette.m3secondary
+                            }
+                        }
+
+                        Behavior on height {
+                            NumberAnimation {
+                                duration: Tokens.anim.durations.small
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

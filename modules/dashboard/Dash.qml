@@ -95,6 +95,8 @@ GridLayout {
 
         Media {
             id: media
+
+            visualiserActive: root.screenState.dashboard && root.screenState.dashboardTab === 0
         }
     }
 
