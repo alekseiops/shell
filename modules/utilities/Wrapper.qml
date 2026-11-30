@@ -13,6 +13,8 @@ Item {
 
     required property ScreenState screenState
     required property Sidebar.Wrapper sidebar
+    required property bool onTop
+    required property bool mirrored
     required property BarPopouts.Wrapper popouts
     property real horizontalStretch
     property matrix4x4 deformMatrix
@@ -28,12 +30,13 @@ Item {
     readonly property bool shouldBeActive: screenState.sidebar || showUtils
     readonly property real totalPadding: content.anchors.margins + CUtils.clamp(content.anchors.margins - Config.border.thickness, 0, content.anchors.margins)
     readonly property real nonAnimHeight: ((content.item as Content)?.nonAnimHeight ?? 0) + totalPadding
+    readonly property real slideOffset: (-implicitHeight - (onTop ? 0 : 5)) * offsetScale
     property real offsetScale: shouldBeActive ? 0 : 1
     property real utilLerp: showUtils ? 0 : 1
     property real sidebarLerp
 
     visible: offsetScale < 1
-    anchors.bottomMargin: (-implicitHeight - 5) * offsetScale
+
     implicitHeight: content.implicitHeight + totalPadding
     implicitWidth: {
         const a = sidebar.width * (1 - sidebar.offsetScale) * horizontalStretch;
@@ -87,6 +90,7 @@ Item {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.margins: Tokens.padding.large
+        anchors.leftMargin: root.mirrored ? root.totalPadding - anchors.margins : anchors.margins
 
         asynchronous: true
         active: root.shouldBeActive || root.visible

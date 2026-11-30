@@ -66,5 +66,6 @@
     });
 
     homeManagerModules.default = modules.importApply ./nix/hm-module.nix self;
+    nixosModules.default = import ./nix/nixos-module.nix;
   };
 }

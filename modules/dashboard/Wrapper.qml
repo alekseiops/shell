@@ -28,7 +28,8 @@ Item {
     }
 
     readonly property real nonAnimHeight: (content.item as Content)?.nonAnimHeight ?? 0
-    readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled
+    property bool inhibited: false
+    readonly property bool shouldBeActive: screenState.dashboard && Config.dashboard.enabled && !inhibited
     property real offsetScale: shouldBeActive ? 0 : 1
 
     visible: offsetScale < 1

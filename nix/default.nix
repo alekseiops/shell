@@ -32,6 +32,7 @@
   debug ? false,
   withCli ? false,
   extraRuntimeDeps ? [],
+  extraFonts ? [],
 }: let
   version = "1.0.0";
 
@@ -54,7 +55,7 @@
     ++ lib.optional withCli caelestia-cli;
 
   fontconfig = makeFontsConf {
-    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove];
+    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove] ++ extraFonts;
   };
 
   cmakeBuildType =
@@ -133,6 +134,13 @@ in
         --replace-fail pam_visage.so /run/current-system/sw/lib/security/pam_visage.so
     '';
 
+    postPatch = ''
+      # Use the host's PAM policy for password authentication on NixOS.
+      substituteInPlace modules/lock/Pam.qml \
+        --replace-fail 'config: "passwd"' 'config: "quickshell"' \
+        --replace-fail 'configDirectory: Quickshell.shellPath("assets/pam.d")' 'configDirectory: "/etc/pam.d"'
+    '';
+
     postInstall = ''
       makeWrapper ${qs}/bin/qs $out/bin/caelestia-shell \
         --prefix PATH : "${lib.makeBinPath runtimeDeps}" \
@@ -143,6 +151,16 @@ in
 
       mkdir -p $out/lib
       ln -s ${extras}/lib/* $out/lib/
+    '';
+
+    postFixup = ''
+      # Clear inherited Qt paths before the generated Qt wrapper adds this
+      # package's own paths. Other desktop apps may use a different Qt version.
+      wrapProgram "$out/bin/caelestia-shell" \
+        --unset QML2_IMPORT_PATH --unset QML_IMPORT_PATH \
+        --unset QT_PLUGIN_PATH --unset QT_QPA_PLATFORMTHEME \
+        --unset QT_STYLE_OVERRIDE --set QT_QUICK_CONTROLS_STYLE Basic \
+        --prefix PATH : "$out/bin"
     '';
 
     passthru = {

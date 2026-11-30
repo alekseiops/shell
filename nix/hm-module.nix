@@ -49,6 +49,11 @@ in {
         default = {};
         description = "Caelestia shell settings";
       };
+      tokens = mkOption {
+        type = types.attrsOf types.anything;
+        default = {};
+        description = "Caelestia design token overrides written to shell-tokens.json. Unspecified tokens retain upstream defaults.";
+      };
       extraConfig = mkOption {
         type = types.str;
         default = "";
@@ -85,9 +90,9 @@ in {
           Description = "Caelestia Shell Service";
           After = [cfg.systemd.target];
           PartOf = [cfg.systemd.target];
-          X-Restart-Triggers = lib.mkIf (cfg.settings != {}) [
-            "${config.xdg.configFile."caelestia/shell.json".source}"
-          ];
+          X-Restart-Triggers =
+            lib.optional (cfg.settings != {} || cfg.extraConfig != "") "${config.xdg.configFile."caelestia/shell.json".source}"
+            ++ lib.optional (cfg.tokens != {}) "${config.xdg.configFile."caelestia/shell-tokens.json".source}";
         };
 
         Service = {
@@ -125,6 +130,9 @@ in {
       in {
         "caelestia/shell.json" = lib.mkIf (shouldGenerate cfg) {
           text = mkConfig cfg;
+        };
+        "caelestia/shell-tokens.json" = lib.mkIf (cfg.tokens != {}) {
+          text = builtins.toJSON cfg.tokens;
         };
         "caelestia/cli.json" = lib.mkIf (shouldGenerate cfg.cli) {
           text = mkConfig cfg.cli;
