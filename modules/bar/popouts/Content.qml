@@ -116,7 +116,9 @@ Item {
 
         Popout {
             name: "kblayout"
-            sourceComponent: KbLayout {}
+            sourceComponent: KbLayout {
+                onChosen: root.popouts.hasCurrent = false
+            }
         }
 
         Popout {

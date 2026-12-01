@@ -41,7 +41,7 @@ Item {
     readonly property alias toasts: toasts
     readonly property alias sidebar: sidebar
 
-    readonly property bool dashboardBlockingMenu: popouts.currentName.startsWith("traymenu") || ["network", "wirelesspassword", "bluetooth"].includes(popouts.currentName)
+    readonly property bool dashboardBlockingMenu: popouts.currentName.startsWith("traymenu") || ["network", "wirelesspassword", "bluetooth", "kblayout"].includes(popouts.currentName)
     readonly property bool dashboardBlockingMenuVisible: dashboardBlockingMenu && (popouts.hasCurrent || popouts.isDetached || popoutsWrapper.offsetScale < 1)
 
     onDashboardBlockingMenuVisibleChanged: {

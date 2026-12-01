@@ -100,6 +100,10 @@ GridLayout {
             } else {
                 popouts.hasCurrent = false;
             }
+        } else if (id === "kbLayout") {
+            // This entry opens on click, while retaining normal popout hover
+            // routing between the flag and its menu.
+            popouts.hasCurrent = popouts.hasCurrent && popouts.currentName === "kblayout";
         } else if (id === "tray") {
             const tray = ch.item as Tray;
             tray.expanded = true;
@@ -226,6 +230,22 @@ GridLayout {
                     Clock {
                         objectName: "taskbarClock"
                         isHorizontal: root.isHorizontal
+                    }
+                }
+            }
+            DelegateChoice {
+                roleValue: "kbLayout"
+                delegate: EntryWrapper {
+                    KbLayout {
+                        id: keyboardLayout
+
+                        isHorizontal: root.isHorizontal
+                        onClicked: {
+                            const wasOpen = root.popouts.hasCurrent && root.popouts.currentName === "kblayout";
+                            root.popouts.currentName = "kblayout";
+                            root.popouts.currentCenter = Qt.binding(() => root.isHorizontal ? keyboardLayout.mapToItem(root, keyboardLayout.width / 2, 0).x : keyboardLayout.mapToItem(root, 0, keyboardLayout.height / 2).y);
+                            root.popouts.hasCurrent = !wasOpen;
+                        }
                     }
                 }
             }

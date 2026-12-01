@@ -18,6 +18,7 @@
   material-symbols,
   rubik,
   nerd-fonts,
+  noto-fonts-color-emoji,
   qt6,
   quickshell,
   aubio,
@@ -57,7 +58,7 @@
     ++ lib.optional withCli caelestia-cli;
 
   fontconfig = makeFontsConf {
-    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove] ++ extraFonts;
+    fontDirectories = [material-symbols rubik nerd-fonts.caskaydia-cove noto-fonts-color-emoji] ++ extraFonts;
   };
 
   cmakeBuildType =
