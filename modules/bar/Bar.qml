@@ -101,9 +101,10 @@ GridLayout {
                 popouts.hasCurrent = false;
             }
         } else if (id === "kbLayout") {
-            // This entry opens on click, while retaining normal popout hover
-            // routing between the flag and its menu.
-            popouts.hasCurrent = popouts.hasCurrent && popouts.currentName === "kblayout";
+            const item = ch.item as Item;
+            popouts.currentName = "kblayout";
+            popouts.currentCenter = Qt.binding(() => isHorizontal ? item.mapToItem(root, item.width / 2, 0).x : item.mapToItem(root, 0, item.height / 2).y);
+            popouts.hasCurrent = true;
         } else if (id === "tray") {
             const tray = ch.item as Tray;
             tray.expanded = true;
