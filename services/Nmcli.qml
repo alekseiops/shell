@@ -429,50 +429,36 @@ Singleton {
         connectWireless(ssid, password, bssid, callback);
     }
 
-    function connectWireless(ssid: string, password: string, bssid: string, callback: var, retryCount: int): void {
+    function connectWireless(ssid: string, password: string, bssid: string, callback: var): void {
         const hasBssid = bssid !== undefined && bssid !== null && bssid.length > 0;
-        const retries = retryCount !== undefined ? retryCount : 0;
-        const maxRetries = 2;
-
-        if (callback) {
-            root.pendingConnection = {
-                ssid: ssid,
-                bssid: hasBssid ? bssid : "",
-                callback: callback,
-                retryCount: retries
-            };
-            connectionCheckTimer.start();
-            immediateCheckTimer.checkCount = 0;
-            immediateCheckTimer.start();
-        }
+        const request = {
+            ssid,
+            bssid: hasBssid ? bssid : "",
+            waitForCommand: true,
+            callback: null
+        };
+        request.callback = result => {
+            if (root.pendingConnection !== request)
+                return;
+            root.pendingConnection = null;
+            if (callback)
+                callback(result);
+        };
+        root.pendingConnection = request;
+        // Let nmcli finish activation (including a Polkit prompt). The old
+        // four-second polling deadline could cancel a valid authentication.
+        connectionCheckTimer.stop();
+        immediateCheckTimer.stop();
 
         if (password && password.length > 0 && hasBssid) {
-            const bssidUpper = bssid.toUpperCase();
-            createConnectionWithPassword(ssid, bssidUpper, password, callback);
+            createConnectionWithPassword(ssid, bssid.toUpperCase(), password, request.callback);
             return;
         }
 
-        let cmd = [root.nmcliCommandDevice, root.nmcliCommandWifi, "connect", ssid];
-        if (password && password.length > 0) {
+        const cmd = [root.nmcliCommandDevice, root.nmcliCommandWifi, "connect", ssid];
+        if (password && password.length > 0)
             cmd.push(root.connectionParamPassword, password);
-        }
-        executeCommand(cmd, result => {
-            if (result.needsPassword && callback) {
-                if (callback)
-                    callback(result);
-                return;
-            }
-
-            if (!result.success && root.pendingConnection && retries < maxRetries) {
-                console.warn(lc, "Connection failed, retrying... (attempt " + (retries + 1) + "/" + maxRetries + ")");
-                Qt.callLater(() => {
-                    connectWireless(ssid, password, bssid, callback, retries + 1);
-                }, 1000);
-            } else if (!result.success && root.pendingConnection) {} else if (result.success && callback) {} else if (!result.success && !root.pendingConnection) {
-                if (callback)
-                    callback(result);
-            }
-        });
+        executeCommand(cmd, request.callback);
     }
 
     function createConnectionWithPassword(ssid: string, bssidUpper: string, password: string, callback: var): void {
@@ -484,19 +470,8 @@ Singleton {
                     loadSavedConnections(() => {});
                     activateConnection(ssid, callback);
                 } else {
-                    const hasDuplicateWarning = result.error && (result.error.includes("another connection with the name") || result.error.includes("Reference the connection by its uuid"));
-
-                    if (hasDuplicateWarning || (result.exitCode > 0 && result.exitCode < 10)) {
-                        loadSavedConnections(() => {});
-                        activateConnection(ssid, callback);
-                    } else {
-                        console.warn(lc, "Connection profile creation failed, trying fallback...");
-                        let fallbackCmd = [root.nmcliCommandDevice, root.nmcliCommandWifi, "connect", ssid, root.connectionParamPassword, password];
-                        executeCommand(fallbackCmd, fallbackResult => {
-                            if (callback)
-                                callback(fallbackResult);
-                        });
-                    }
+                    if (callback)
+                        callback(result);
                 }
             });
         });
@@ -1063,7 +1038,7 @@ Singleton {
             return false;
         }
 
-        if (!isConnectionCommand(proc.cmdArgs) || !root.pendingConnection || !root.pendingConnection.callback) {
+        if (!isConnectionCommand(proc.cmdArgs) || !root.pendingConnection || root.pendingConnection.waitForCommand || !root.pendingConnection.callback) {
             return false;
         }
 
@@ -1096,8 +1071,10 @@ Singleton {
     }
 
     function checkPendingConnection(): void {
-        if (root.pendingConnection) {
+        if (root.pendingConnection && !root.pendingConnection.waitForCommand) {
             Qt.callLater(() => {
+                if (!root.pendingConnection || root.pendingConnection.waitForCommand)
+                    return;
                 const connected = root.active && root.active.ssid === root.pendingConnection.ssid;
                 if (connected) {
                     connectionCheckTimer.stop();
@@ -1782,7 +1759,7 @@ Singleton {
 
                 const needsPassword = cmdIsConnection && root.detectPasswordRequired(error);
 
-                if (!success && cmdIsConnection && root.pendingConnection) {
+                if (!success && cmdIsConnection && root.pendingConnection && !root.pendingConnection.waitForCommand) {
                     const failedSsid = root.pendingConnection.ssid;
                     root.connectionFailed(failedSsid);
                 }
